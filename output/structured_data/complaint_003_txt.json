@@ -1,0 +1,13 @@
+{
+    "customer_name": "Arjun Mehta",
+    "email": "arjun.mehta@example.com",
+    "phone_number": "9123456780",
+    "product_or_service": "standing desk",
+    "complaint_category": "Delivery",
+    "issue_description": "The customer placed an order for a standing desk three weeks ago, but it has not arrived despite a promised delivery within 7 days. The tracking page has not changed in 10 days and the customer has not received a response to previous emails.",
+    "resolution_provided": "Agent has contacted the courier partner, who has promised an update within 48 hours.",
+    "is_complaint": "Yes",
+    "escalation_required": "No",
+    "supporting_document_available": "No",
+    "case_status": "In Progress"
+}

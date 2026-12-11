@@ -1,0 +1,28 @@
+{
+    "llm": {
+        "provider": "openai",
+        "openai_model": "gpt-4o-mini",
+        "gemini_model": "gemini-2.5-flash",
+        "temperature": 0.2
+    },
+    "paths": {
+        "data_dir": "data",
+        "output_dir": "output",
+        "log_file": "logs/app.log"
+    },
+    "ingestion": {
+        "supported_extensions": [
+            ".txt",
+            ".pdf",
+            ".docx"
+        ],
+        "max_characters": 12000
+    },
+    "workflow": {
+        "execution_mode": "parallel"
+    },
+    "company": {
+        "name": "BrightCart Retail",
+        "signature": "Customer Care Team, BrightCart Retail"
+    }
+}

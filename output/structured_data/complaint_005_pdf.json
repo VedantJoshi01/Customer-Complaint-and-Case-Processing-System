@@ -1,0 +1,13 @@
+{
+    "customer_name": "Mohammed Iqbal",
+    "email": "m.iqbal@example.com",
+    "phone_number": "+91 99887 76655",
+    "product_or_service": "BrightCart Laptop Pro 14 - Technical Support",
+    "complaint_category": "Technical Issue",
+    "issue_description": "My laptop shuts down randomly after the latest software update. This is the third time I have complained about the same problem. I work from home and lost important work yesterday.",
+    "resolution_provided": "First two visits: driver reinstalled, no improvement. Hardware inspection has now been scheduled by the senior technical team.",
+    "is_complaint": "Yes",
+    "escalation_required": "Yes",
+    "supporting_document_available": "Yes",
+    "case_status": "In Progress"
+}

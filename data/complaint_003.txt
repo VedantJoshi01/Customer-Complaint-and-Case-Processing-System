@@ -1,0 +1,19 @@
+From: arjun.mehta@example.com
+Subject: Order delayed for more than two weeks
+
+Hello,
+
+My name is Arjun Mehta and my phone number is 9123456780.
+
+I placed an order for a standing desk (order ID BC-77821) three weeks ago. The website promised delivery
+within 7 days, but it still has not arrived. The tracking page has not changed in 10 days.
+Nobody has replied to my previous email. I want an update or a refund.
+
+I do not have any documents apart from the order confirmation email, which I have forwarded below.
+
+Regards,
+Arjun Mehta
+
+--- Internal note ---
+Agent has contacted the courier partner. Courier has promised an update within 48 hours.
+Case is being tracked. Not escalated yet.

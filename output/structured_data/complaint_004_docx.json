@@ -1,0 +1,13 @@
+{
+    "customer_name": "Sneha Kulkarni",
+    "email": "sneha.k@example.com",
+    "phone_number": "+91 90000 11122",
+    "product_or_service": "Home Installation of BrightCart Air Purifier",
+    "complaint_category": "Other",
+    "issue_description": "The customer provided positive feedback about the installation service of the air purifier.",
+    "resolution_provided": "Not provided",
+    "is_complaint": "No",
+    "escalation_required": "No",
+    "supporting_document_available": "No",
+    "case_status": "Closed"
+}

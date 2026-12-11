@@ -1,0 +1,13 @@
+{
+    "customer_name": "Priya Nair",
+    "email": "priya.nair@example.com",
+    "phone_number": "Not provided",
+    "product_or_service": "BrightCart Prime Membership (annual plan)",
+    "complaint_category": "Billing",
+    "issue_description": "I was charged twice for my annual Prime membership renewal. Both charges appear on my card statement for the same day. I have contacted support twice on chat but nobody has fixed it.",
+    "resolution_provided": "None so far. The agent said the billing team would look into it.",
+    "is_complaint": "Yes",
+    "escalation_required": "Yes",
+    "supporting_document_available": "No",
+    "case_status": "Escalated"
+}

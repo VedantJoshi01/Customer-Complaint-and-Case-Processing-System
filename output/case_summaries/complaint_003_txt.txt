@@ -1,0 +1,17 @@
+INTERNAL CASE SUMMARY - complaint_003.txt
+============================================================
+
+Case Overview:
+Arjun Mehta has reported a delay in the delivery of a standing desk ordered three weeks ago, which was promised within 7 days. The tracking information has not been updated in 10 days, and the customer has not received responses to previous inquiries.
+
+Key Issue:
+The standing desk order has not been delivered as promised, and the customer has not received timely communication regarding the delay.
+
+Action Taken:
+Agent has contacted the courier partner, who has promised an update within 48 hours.
+
+Current Status:
+The case is currently in progress, awaiting further information from the courier partner.
+
+Recommended Next Action:
+Follow up with the courier partner for the promised update and communicate the status to the customer.

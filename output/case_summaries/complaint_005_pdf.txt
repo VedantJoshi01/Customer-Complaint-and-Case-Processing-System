@@ -1,0 +1,17 @@
+INTERNAL CASE SUMMARY - complaint_005.pdf
+============================================================
+
+Case Overview:
+Mohammed Iqbal has reported a recurring technical issue with his BrightCart Laptop Pro 14, where the device shuts down randomly after a software update. This is his third complaint regarding the same problem, which has affected his work from home.
+
+Key Issue:
+The laptop shuts down randomly after a software update, despite previous attempts to resolve the issue.
+
+Action Taken:
+First two visits: driver reinstalled, no improvement. Hardware inspection has now been scheduled by the senior technical team.
+
+Current Status:
+The case is currently in progress and has been escalated to the Senior Technical Support team due to repeated failures in resolution.
+
+Recommended Next Action:
+Follow up with the senior technical team to ensure the hardware inspection is conducted promptly.

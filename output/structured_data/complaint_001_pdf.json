@@ -1,0 +1,13 @@
+{
+    "customer_name": "Rahul Sharma",
+    "email": "rahul.sharma@example.com",
+    "phone_number": "+91 98765 43210",
+    "product_or_service": "BrightCart Smart Blender X200",
+    "complaint_category": "Product Quality",
+    "issue_description": "I received the blender with a cracked jar. The base also makes a loud grinding noise. I ordered it as a gift and it is unusable.",
+    "resolution_provided": "The support team apologised and arranged a free replacement. The replacement unit has been shipped and the customer will return the damaged item using the prepaid label.",
+    "is_complaint": "Yes",
+    "escalation_required": "No",
+    "supporting_document_available": "Yes",
+    "case_status": "Resolved"
+}
