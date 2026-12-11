@@ -70,26 +70,41 @@ def remove_old_outputs(stem: str, folders: dict) -> None:
         path.unlink(missing_ok=True)
 
 
+def get_file_label(file_path: Path, data_dir: Path) -> tuple[str, str]:
+    # label shown in the report and the name used for the output files
+    # files inside data/ keep their sub-folder in the label, e.g. 2024/complaint_001.pdf
+    try:
+        label = file_path.relative_to(data_dir).as_posix()
+    except (ValueError, TypeError):
+        # uploaded files (outside data/) and calls without a data folder use the plain file name
+        label = file_path.name
+
+    # sub-folder and extension are kept in the output name so files with the same name
+    # (complaint_001.pdf / complaint_001.txt / 2024/complaint_001.pdf) do not overwrite each other
+    stem = label.rsplit(".", 1)[0].replace("/", "_")
+    stem = f"{stem}_{file_path.suffix[1:].lower()}"
+    return label, stem
+
+
 # process one document end to end
-def process_document(file_path: Path, chains: dict, config: dict, folders: dict) -> dict:
-    result = {"file_name": file_path.name, "status": "failed", "error": ""}
-    # extension is kept in the name so complaint_001.pdf and complaint_001.txt do not overwrite each other
-    stem = f"{file_path.stem}_{file_path.suffix[1:].lower()}"
+def process_document(file_path: Path, chains: dict, config: dict, folders: dict, data_dir: Path = None) -> dict:
+    label, stem = get_file_label(file_path, data_dir)
+    result = {"file_name": label, "status": "failed", "error": ""}
 
     remove_old_outputs(stem, folders)
 
     try:
         # Ingestion
         text = load_document(file_path, config["ingestion"]["max_characters"])
-        logger.info(f"[{file_path.name}] text extracted ({len(text)} characters)")
+        logger.info(f"[{label}] text extracted ({len(text)} characters)")
 
         # Task 1
         extracted = run_extraction(text, chains)
-        logger.info(f"[{file_path.name}] extraction done | status={extracted['case_status']}")
+        logger.info(f"[{label}] extraction done | status={extracted['case_status']}")
 
         # Task 2 + Task 3
         generated = run_generation(text, extracted, chains, config["workflow"]["execution_mode"])
-        logger.info(f"[{file_path.name}] email + summary done")
+        logger.info(f"[{label}] email + summary done")
 
         # Save outputs
         save_json(extracted, folders["structured"] / f"{stem}.json")
@@ -99,24 +114,24 @@ def process_document(file_path: Path, chains: dict, config: dict, folders: dict)
             save_text(format_email_text(generated["email"]), folders["emails"] / f"{stem}.txt")
             result["email_file"] = f"customer_emails/{stem}.txt"
 
-        save_text(format_summary_text(generated["summary"], file_path.name), folders["summaries"] / f"{stem}.txt")
+        save_text(format_summary_text(generated["summary"], label), folders["summaries"] / f"{stem}.txt")
         result["summary_file"] = f"case_summaries/{stem}.txt"
 
         result.update({"status": "success", "structured": extracted, **generated})
 
     except Exception as e:
         # one bad file should never stop the whole batch
-        logger.error(f"[{file_path.name}] FAILED: {e}")
+        logger.error(f"[{label}] FAILED: {e}")
         result["error"] = str(e)
 
     return result
 
 
 # process the whole batch
-def run_batch(files: list[Path], chains: dict, config: dict, folders: dict, progress_callback=None) -> list[dict]:
+def run_batch(files: list[Path], chains: dict, config: dict, folders: dict, progress_callback=None, data_dir: Path = None) -> list[dict]:
     results = []
     for file_path in tqdm(files, desc="Processing documents"):
-        result = process_document(file_path, chains, config, folders)
+        result = process_document(file_path, chains, config, folders, data_dir)
         results.append(result)
         if progress_callback:
             try:

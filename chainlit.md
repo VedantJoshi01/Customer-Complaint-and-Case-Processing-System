@@ -1,3 +1,3 @@
 # Customer Complaint and Case Processing System
 
-Attach one or more complaint documents (.txt, .pdf or .docx), or drag and drop them into the chat, then press Enter.
+Type `run` to process every document in the data/ folder (including its sub-folders), or attach one or more .txt, .pdf or .docx files and press Enter to process only those files.

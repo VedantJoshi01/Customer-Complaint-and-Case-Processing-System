@@ -13,9 +13,11 @@ WELCOME_TEXT = (
     "2. Customer response email\n"
     "3. Internal case summary\n\n"
     "**How to use**\n"
-    "Attach one or more complaint documents (.txt, .pdf or .docx) using the clip icon "
-    "or drag and drop them here, then press Enter. Sample documents are available in the `data/` folder.\n\n"
-    "Results are also saved in the `uploads/output/` folder."
+    "- **Whole folder:** type `run` to process every .txt, .pdf and .docx file in the `data/` folder, "
+    "including the files inside its sub-folders. Results are saved in `output/`.\n"
+    "- **Single files:** attach one or more documents using the clip icon, or drag and drop them here, "
+    "then press Enter. Only those files are processed and the results are saved in `uploads/output/`.\n\n"
+    "Sample documents are available in the `data/` folder."
 )
 
 
@@ -85,25 +87,38 @@ async def main(message: cl.Message):
     try:
         config = load_config()
 
-        if not message.elements:
-            await cl.Message(content="Please attach one or more complaint documents (.txt, .pdf or .docx) and press Enter.").send()
+        if message.elements:
+            # single file execution: only the attached files
+            files, rejected = save_uploaded_files(message.elements, config)
+            if rejected:
+                await cl.Message(content=f"Ignored (only .txt, .pdf and .docx are supported): {', '.join(rejected)}").send()
+            if not files:
+                return
+            output_key = "ui_output_dir"
+            await cl.Message(content=f"Processing {len(files)} document(s). Results will appear one by one.").send()
+
+        elif message.content.strip().lower() == "run":
+            # folder execution: every supported file in data/ and its sub-folders
+            files = None
+            output_key = "output_dir"
+            await cl.Message(content="Processing every document in the `data/` folder and its sub-folders. Results will appear one by one.").send()
+
+        else:
+            await cl.Message(content="Type `run` to process the `data/` folder, or attach one or more documents and press Enter.").send()
             return
 
-        files, rejected = save_uploaded_files(message.elements, config)
-        if rejected:
-            await cl.Message(content=f"Ignored (only .txt, .pdf and .docx are supported): {', '.join(rejected)}").send()
-        if not files:
-            return
-
-        await cl.Message(content=f"Processing {len(files)} document(s). Results will appear one by one.").send()
-        report_df = await cl.make_async(run_full_pipeline)(files, send_result_to_chat, "ui_output_dir")
+        report_df = await cl.make_async(run_full_pipeline)(files, send_result_to_chat, output_key)
 
     except Exception as e:
         await cl.Message(content=f"Pipeline failed: `{e}`").send()
         return
 
     success = int((report_df["processing_status"] == "success").sum())
-    await cl.Message(
-        content=f"Done: {success}/{len(report_df)} document(s) processed. "
-                f"The consolidated report is saved at `uploads/output/final_report.csv`"
-    ).send()
+    skipped = report_df.loc[report_df["processing_status"] == "skipped", "file_name"].tolist()
+    processed = len(report_df) - len(skipped)
+
+    summary = f"Done: {success}/{processed} document(s) processed."
+    if skipped:
+        summary += f" Skipped (unsupported type): {', '.join(skipped)}."
+    summary += f" The consolidated report is saved at `{config['paths'][output_key]}/final_report.csv`"
+    await cl.Message(content=summary).send()

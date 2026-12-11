@@ -8,14 +8,17 @@ logger = logging.getLogger("complaint_processor")
 
 
 def discover_files(data_dir: Path, supported_extensions: list[str]) -> tuple[list[Path], list[Path]]:
-    # split the files of the data folder into (supported, skipped)
+    # split the files of the data folder and all its sub-folders into (supported, skipped)
     if not data_dir.exists():
         raise FileNotFoundError(f"Data folder not found at: {data_dir}")
 
     supported, skipped = [], []
-    for path in sorted(data_dir.iterdir()):
-        # ignore folders, hidden files and temporary Office files like ~$complaint.docx
-        if not path.is_file() or path.name.startswith((".", "~$")):
+    for path in sorted(data_dir.rglob("*")):
+        if not path.is_file():
+            continue
+        # ignore hidden files/folders and temporary Office files like ~$complaint.docx
+        relative_parts = path.relative_to(data_dir).parts
+        if any(part.startswith(".") for part in relative_parts) or path.name.startswith("~$"):
             continue
         if path.suffix.lower() in supported_extensions:
             supported.append(path)

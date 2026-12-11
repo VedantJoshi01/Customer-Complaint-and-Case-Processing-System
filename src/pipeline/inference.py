@@ -21,11 +21,12 @@ def run_full_pipeline(files: Optional[list[Path]] = None, progress_callback=None
     output_dir = get_path(config, output_key)
     folders = ensure_output_dirs(output_dir)
 
+    data_dir = get_path(config, "data_dir")
     skipped = []
     if files is None:
-        files, skipped = discover_files(get_path(config, "data_dir"), config["ingestion"]["supported_extensions"])
+        files, skipped = discover_files(data_dir, config["ingestion"]["supported_extensions"])
         for path in skipped:
-            logger.warning(f"Skipping unsupported file: {path.name}")
+            logger.warning(f"Skipping unsupported file: {path.relative_to(data_dir).as_posix()}")
 
     if not files:
         raise FileNotFoundError("No supported documents (.txt / .pdf / .docx) found to process")
@@ -35,11 +36,11 @@ def run_full_pipeline(files: Optional[list[Path]] = None, progress_callback=None
     llm = load_llm(config)
     chains = build_chains(llm, config)
 
-    results = run_batch(files, chains, config, folders, progress_callback)
+    results = run_batch(files, chains, config, folders, progress_callback, data_dir)
 
     # unsupported files are also listed in the report so nothing in data/ goes missing silently
     skipped_results = [
-        {"file_name": path.name, "status": "skipped", "error": f"Unsupported file type: {path.suffix or 'none'}"}
+        {"file_name": path.relative_to(data_dir).as_posix(), "status": "skipped", "error": f"Unsupported file type: {path.suffix or 'none'}"}
         for path in skipped
     ]
     report_df = build_report(results + skipped_results)

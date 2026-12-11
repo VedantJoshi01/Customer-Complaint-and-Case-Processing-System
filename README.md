@@ -1,12 +1,12 @@
 # Customer Complaint and Case Processing System
 
-This project reads customer complaint documents (.txt, .pdf, .docx) from the `data/` folder and runs three LLM tasks on each of them:
+This project reads customer complaint documents (.txt, .pdf, .docx) from the `data/` folder, including its sub-folders, and runs three LLM tasks on each of them:
 
 1. Structured extraction of the case details (validated with a Pydantic schema)
 2. A professional response email for the customer
 3. An internal case summary for the management
 
-All the results are saved in the `output/` folder and combined into one `final_report.csv`. A simple Chainlit page (`app.py`) is also given to run the same workflow on uploaded documents from a browser.
+All the results are saved in the `output/` folder and combined into one `final_report.csv`. A simple Chainlit page (`app.py`) is also given to run the same workflow from a browser, either on the whole `data/` folder or on single uploaded files.
 
 ---
 
@@ -14,15 +14,14 @@ All the results are saved in the `output/` folder and combined into one `final_r
 
 ```text
 main_capstone_project/
-├── main.py                      # runs the whole data/ folder from the terminal
+├── main.py                      # runs the whole data/ folder (and sub-folders) from the terminal
 ├── app.py                       # Chainlit UI (single file)
-├── generate_sample_data.py      # creates the 5 sample documents in data/
 ├── template.py                  # creates the folder structure
 ├── requirements.txt
 ├── .env                         # API keys
 ├── config/
 │   └── config.json              # provider, model, paths, execution mode, company name
-├── data/                        # input documents (sample files)
+├── data/                        # input documents (sample files), sub-folders are allowed
 ├── uploads/                     # files attached in the Chainlit UI and their results (uploads/output/)
 ├── output/
 │   ├── structured_data/         # one JSON file per document
@@ -53,7 +52,7 @@ main_capstone_project/
 ## 2. Architecture
 
 ```text
-data/*.txt, *.pdf, *.docx
+data/**/*.txt, *.pdf, *.docx
           |
           v
    Ingestion: find files, extract and clean the text
@@ -87,7 +86,7 @@ The documents of the batch are processed one by one. If one document fails (empt
 - **Complaint check:** if the extraction marks `is_complaint` as `No` (for example a thank-you note), the customer email is not generated but the internal summary is.
 - **Error handling:** unsupported file types are skipped and shown in the report, temporary Office files (`~$...`) and hidden files are ignored, text files that are not utf-8 are read as latin-1, empty or corrupt files are reported as failed, and a missing API key or empty data folder stops `main.py` with a clear message. API errors are retried by the model client, and each chain is tried once more if the output does not match the schema.
 - **Re-runs:** the old output files of a document are deleted before it is processed again, so a document that fails or is no longer a complaint does not keep an old email or summary.
-- **Output names:** the file extension is part of the output name (for example `complaint_001_pdf.json`), so `complaint_001.pdf` and `complaint_001.txt` do not overwrite each other.
+- **Folders and output names:** files inside sub-folders of `data/` are processed too. The sub-folder and the file extension are part of the output name (for example `complaint_001_pdf.json`, `2024_complaint_001_pdf.json` for `data/2024/complaint_001.pdf`), so files with the same name do not overwrite each other. The report shows the path relative to `data/`.
 - **Provider:** `llm.provider` in `config/config.json` can be `openai` or `gemini`.
 - **Logging:** each step is written to the console and to `logs/app.log`.
 
@@ -119,17 +118,13 @@ GEMINI_API_KEY=your_key
 
 4. Select the provider and model in `config/config.json`.
 
-5. Keep the documents in `data/`. Five sample documents can be created with
-
-```powershell
-python generate_sample_data.py
-```
+5. Keep the documents in `data/`, directly or inside sub-folders. Five sample documents are already included.
 
 ---
 
 ## 5. How to run
 
-Terminal, processes every supported file of `data/`
+Terminal, processes every supported file of `data/` and its sub-folders
 
 ```powershell
 python main.py
@@ -141,7 +136,12 @@ Chainlit UI
 chainlit run app.py
 ```
 
-Open http://localhost:8000, attach one or more .txt/.pdf/.docx files with the clip icon (or drag and drop them into the chat) and press Enter. The sample documents of the `data/` folder can be used for this. The attached files are saved in `uploads/`, only those files are processed and their results are written to `uploads/output/` (so the sample results in `output/` are not overwritten). The extracted data, the email and the summary of every document appear in the chat as soon as they are ready.
+Open http://localhost:8000. The chat can be used in two ways:
+
+- **Whole folder:** type `run` and press Enter. Every supported file in `data/` and its sub-folders is processed, the same as `python main.py`, and the results are saved in `output/`.
+- **Single files:** attach one or more .txt/.pdf/.docx files with the clip icon (or drag and drop them into the chat) and press Enter. The sample documents of the `data/` folder can be used for this. The attached files are saved in `uploads/`, only those files are processed, and their results are written to `uploads/output/`, so the results in `output/` are not overwritten.
+
+In both cases the extracted data, the email and the summary of every document appear in the chat as soon as they are ready.
 
 ---
 
