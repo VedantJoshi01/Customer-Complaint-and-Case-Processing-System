@@ -7,7 +7,9 @@
     },
     "paths": {
         "data_dir": "data",
+        "upload_dir": "uploads",
         "output_dir": "output",
+        "ui_output_dir": "uploads/output",
         "log_file": "logs/app.log"
     },
     "ingestion": {

@@ -6,7 +6,7 @@ This project reads customer complaint documents (.txt, .pdf, .docx) from the `da
 2. A professional response email for the customer
 3. An internal case summary for the management
 
-All the results are saved in the `output/` folder and combined into one `final_report.csv`. A simple Chainlit page (`app.py`) is also given to run the same workflow from a browser.
+All the results are saved in the `output/` folder and combined into one `final_report.csv`. A simple Chainlit page (`app.py`) is also given to run the same workflow on uploaded documents from a browser.
 
 ---
 
@@ -22,7 +22,8 @@ main_capstone_project/
 ├── .env                         # API keys
 ├── config/
 │   └── config.json              # provider, model, paths, execution mode, company name
-├── data/                        # input documents
+├── data/                        # input documents (sample files)
+├── uploads/                     # files attached in the Chainlit UI and their results (uploads/output/)
 ├── output/
 │   ├── structured_data/         # one JSON file per document
 │   ├── customer_emails/         # one email per complaint
@@ -140,7 +141,7 @@ Chainlit UI
 chainlit run app.py
 ```
 
-Open http://localhost:8000 and type `run` to process the whole `data/` folder, or attach one or more .txt/.pdf/.docx files to the message. The attached files are saved into `data/` and only those files are processed. The extracted data, the email and the summary of every document appear in the chat as soon as they are ready.
+Open http://localhost:8000, attach one or more .txt/.pdf/.docx files with the clip icon (or drag and drop them into the chat) and press Enter. The sample documents of the `data/` folder can be used for this. The attached files are saved in `uploads/`, only those files are processed and their results are written to `uploads/output/` (so the sample results in `output/` are not overwritten). The extracted data, the email and the summary of every document appear in the chat as soon as they are ready.
 
 ---
 

@@ -3,7 +3,6 @@ from pathlib import Path
 import chainlit as cl
 
 from src.utils.config_loader import load_config, get_path
-from src.utils.data_loader import discover_files
 from src.pipeline.inference import run_full_pipeline
 
 
@@ -14,10 +13,9 @@ WELCOME_TEXT = (
     "2. Customer response email\n"
     "3. Internal case summary\n\n"
     "**How to use**\n"
-    "- Type `run` to process every .txt / .pdf / .docx file in the `data/` folder\n"
-    "- Or attach one or more complaint documents to the message. They are saved "
-    "in `data/` and only those files are processed.\n\n"
-    "Results are also saved in the `output/` folder."
+    "Attach one or more complaint documents (.txt, .pdf or .docx) using the clip icon "
+    "or drag and drop them here, then press Enter. Sample documents are available in the `data/` folder.\n\n"
+    "Results are also saved in the `uploads/output/` folder."
 )
 
 
@@ -55,9 +53,9 @@ def show_result(result: dict) -> str:
 
 
 def save_uploaded_files(elements, config: dict) -> tuple[list, list]:
-    # copy the attached files into data/, returns (saved files, rejected file names)
-    data_dir = get_path(config, "data_dir")
-    data_dir.mkdir(exist_ok=True)
+    # copy the attached files into uploads/, returns (saved files, rejected file names)
+    upload_dir = get_path(config, "upload_dir")
+    upload_dir.mkdir(exist_ok=True)
     allowed = config["ingestion"]["supported_extensions"]
 
     saved, rejected = [], []
@@ -66,7 +64,7 @@ def save_uploaded_files(elements, config: dict) -> tuple[list, list]:
         if Path(file_name).suffix.lower() not in allowed:
             rejected.append(file_name)
             continue
-        target = data_dir / file_name
+        target = upload_dir / file_name
         shutil.copy(element.path, target)
         saved.append(target)
     return saved, rejected
@@ -87,20 +85,18 @@ async def main(message: cl.Message):
     try:
         config = load_config()
 
-        if message.elements:
-            files, rejected = save_uploaded_files(message.elements, config)
-            if rejected:
-                await cl.Message(content=f"Ignored (only .txt, .pdf and .docx are supported): {', '.join(rejected)}").send()
-            if not files:
-                return
-        elif message.content.strip().lower() == "run":
-            files, _ = discover_files(get_path(config, "data_dir"), config["ingestion"]["supported_extensions"])
-        else:
-            await cl.Message(content="Type `run` to process the `data/` folder, or attach documents.").send()
+        if not message.elements:
+            await cl.Message(content="Please attach one or more complaint documents (.txt, .pdf or .docx) and press Enter.").send()
+            return
+
+        files, rejected = save_uploaded_files(message.elements, config)
+        if rejected:
+            await cl.Message(content=f"Ignored (only .txt, .pdf and .docx are supported): {', '.join(rejected)}").send()
+        if not files:
             return
 
         await cl.Message(content=f"Processing {len(files)} document(s). Results will appear one by one.").send()
-        report_df = await cl.make_async(run_full_pipeline)(files, send_result_to_chat)
+        report_df = await cl.make_async(run_full_pipeline)(files, send_result_to_chat, "ui_output_dir")
 
     except Exception as e:
         await cl.Message(content=f"Pipeline failed: `{e}`").send()
@@ -109,5 +105,5 @@ async def main(message: cl.Message):
     success = int((report_df["processing_status"] == "success").sum())
     await cl.Message(
         content=f"Done: {success}/{len(report_df)} document(s) processed. "
-                f"The consolidated report is saved at `output/final_report.csv`"
+                f"The consolidated report is saved at `uploads/output/final_report.csv`"
     ).send()

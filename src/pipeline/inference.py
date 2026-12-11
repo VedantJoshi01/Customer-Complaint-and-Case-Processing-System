@@ -12,12 +12,13 @@ from src.components.reporting import build_report, save_report
 from src.pipeline.pipeline import build_chains, run_batch
 
 
-def run_full_pipeline(files: Optional[list[Path]] = None, progress_callback=None) -> pd.DataFrame:
+def run_full_pipeline(files: Optional[list[Path]] = None, progress_callback=None, output_key: str = "output_dir") -> pd.DataFrame:
     # used by main.py and app.py, if no files are given the whole data/ folder is processed
+    # output_key picks the output folder from config['paths'] (the UI uses its own folder)
     config = load_config()
     logger = setup_logger(config["paths"]["log_file"])
 
-    output_dir = get_path(config, "output_dir")
+    output_dir = get_path(config, output_key)
     folders = ensure_output_dirs(output_dir)
 
     skipped = []
@@ -45,6 +46,6 @@ def run_full_pipeline(files: Optional[list[Path]] = None, progress_callback=None
     save_report(report_df, output_dir / "final_report.csv")
 
     success = (report_df["processing_status"] == "success").sum()
-    logger.info(f"Batch finished: {success}/{len(files)} succeeded, {len(skipped)} skipped | report saved to output/final_report.csv")
+    logger.info(f"Batch finished: {success}/{len(files)} succeeded, {len(skipped)} skipped | report saved to {config['paths'][output_key]}/final_report.csv")
 
     return report_df
